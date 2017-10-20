@@ -3,7 +3,7 @@
 Para construir o projeto salve o script abaixo com o nome _config.sh_:
 
 ```
-#!/bin/zsh
+#!/bin/bash
 echo
 RUBY_VERSION="2.4.2"
 RAILS_VERSION="5.0.2"
@@ -27,7 +27,7 @@ echo "# INSTALANDO E CONFIGURANDO O RUBY NA VERSAO: ${RUBY_VERSION}"
 echo "========================================================================"
 sudo apt-get install libgdbm-dev libncurses5-dev automake libtool bison libffi-dev
 gpg2 --keyserver hkp://keys.gnupg.net --recv-keys 409B6B1796C275462A1703113804BB82D39DC0E3
-curl -sSL https://get.rvm.io | zsh -s stable 
+curl -sSL https://get.rvm.io | bash -s stable 
 source ~/.rvm/scripts/rvm --auto-dotfiles
 rvm install ${RUBY_VERSION}
 rvm use ${RUBY_VERSION} --default
@@ -41,7 +41,7 @@ echo
 echo "========================================================================"
 echo "# INSTALANDO E CONFIGURANDO O RAILS NA VERSAO: ${RAILS_VERSION}"
 echo "========================================================================"
-\curl -sSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | sudo -E zsh -
+\curl -sSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | sudo -E bash -
 sudo apt-get update
 sudo apt-get install nodejs -y
 gem install rails -v ${RAILS_VERSION}
