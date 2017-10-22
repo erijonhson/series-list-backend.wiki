@@ -31,6 +31,7 @@ curl -sSL https://get.rvm.io | bash -s stable
 source ~/.rvm/scripts/rvm --auto-dotfiles
 rvm install ${RUBY_VERSION}
 rvm use ${RUBY_VERSION} --default
+rvm gemset use global
 ruby -v
 touch ~/.gemrc
 echo 'gem: --no-rdoc --no-ri' >> ~/.gemrc
@@ -58,9 +59,9 @@ sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt/ xenial-pgdg main"
 sudo apt-get update
 sudo apt-get install postgresql-${POSTGRESQL_VERSION}
 sudo apt-get install postgresql-server-dev-${POSTGRESQL_VERSION}
-echo "host    all             all             0.0.0.0/0               md5" | sudo tee -a /etc/postgresql/$POSTGRESQL_VERSION/main/pg_hba.conf
 sudo service postgresql start
-sudo -u postgres psql -c "CREATE ROLE root LOGIN PASSWORD '$POSTGRESQL_PASSWORD' NOSUPERUSER INHERIT NOCREATEDB NOCREATEROLE NOREPLICATION;"
+# mais configurações em: https://www.postgresql.org/docs/9.3/static/
+sudo -u postgres psql -c "CREATE ROLE root LOGIN PASSWORD '$POSTGRESQL_PASSWORD' SUPERUSER;"
 sudo service postgresql restart
 echo
 echo
@@ -95,6 +96,8 @@ ruby -v # ruby 2.4...
 rails -v # Rails 5.0... 
 psql --version # psql (PostgreSQL) 9.3... 
 ```
+
+[Aqui](https://imasters.com.br/linguagens/ruby/subindo-uma-aplicacao-ruby-on-rails-5-em-um-servidor-linux/?trace=1519021197&source=single) há dicas interessantes sobre subir uma aplicação em produção com Rails. 
 
 ## Iniciando o Projeto 
 
@@ -185,4 +188,61 @@ series-list-backend
 
 Aprenderemos em detalhes o que cada um desses arquivos fazem e quais ajustes necessários até concluirmos o `series-list-backend`.
 
-Até breve...
+## Versionando apropriadamente nossa api 
+
+Como estamos construindo um Restful Web Service iremos prover serviços que serão consumidos a partir de [URIs](https://pt.wikipedia.org/wiki/URI) específicas. Nessa seção veremos como configurar os endpoints de serviços em Rails de forma a permitir diferentes versões para o servidor. 
+Note, na estrutura do projeto, que temos a pasta `config`. Evidentemente colocaremos configurações do servidor nessa pasta. Para definir endpoints basta configurar o arquivo `config/routes.rb`. 
+Para facilitar possíveis evoluções do servidor, temos que organizar nossas rotas apropriadamente. A ideia é fazer um endpoint para identificar o servidor, que chamaremos de /api, e um endpoint para identificar a versão que construiremos nesse tutorial, que chamaremos de /v1, como segue:
+
+```
+# arquivo config/routes.rb
+
+Rails.application.routes.draw do
+  # For details on the DSL available within this file, see http://guides.rubyonrails.org/routing.html
+
+  namespace :api, defaults: { format: :json }, path: '/api' do # identifica o servidor
+    namespace :v1, path: '/v1' do # identifica uma versão específica 
+      # endpoints específicos para essa versão serão definidos aqui 
+    end
+  end
+end
+```
+
+Dessa forma, se precisarmos evoluir o servidor, poderemos criar mais versões organizadamente, ou seja, criando novos namespaces com novos identificadores. 
+
+## Configurando o banco de dados 
+
+Abra o arquivo `config/database.yml`. Note que Rails é plausivelmente organizado, pois temos 3 bancos de dados por padrão:
+ * development: banco de dados para equipe de desenvolvimento 
+ * test: banco de dados para equipe de testes 
+ * production: banco de dados real, o que persiste dados dos clientes 
+
+Para nosso propósito de desenvolvimento, defina as configurações padrão da seguinte forma: 
+
+```
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  # For details on connection pooling, see rails configuration guide
+  # http://guides.rubyonrails.org/configuring.html#database-pooling
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  user: root # usuário que criamos no script 
+  password: 123456 # senha definida para o usuário root 
+  host: localhost # não converter a senha para md5 
+```
+
+Abra um terminal, caminhe para a raiz do seu projeto e ordene ao `Rake` que crie o banco de dados fazendo:
+
+```
+rake db:create
+```
+
+Para conhecer mais comandos `Rake`, faça: 
+
+```
+rake -T
+```
+
+## Incluindo dependências ao projeto 
+
+Em breve... 
