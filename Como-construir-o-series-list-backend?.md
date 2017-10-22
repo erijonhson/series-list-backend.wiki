@@ -1,11 +1,11 @@
 ## Preparando o ambiente 
 
-Para construir o projeto salve o script abaixo com o nome _config.sh_:
+Para construir o projeto no Ubuntu salve o script abaixo com o nome _config.sh_. Note que, há uma linha do script que **`você talvez precisará fazer uma modificação`**: 
 
-```
+``` 
 #!/bin/bash
 echo
-RUBY_VERSION="2.4.2"
+RUBY_VERSION="2.4.0"
 RAILS_VERSION="5.0.2"
 POSTGRESQL_VERSION="9.3"
 POSTGRESQL_PASSWORD="123456"
@@ -45,8 +45,6 @@ echo "========================================================================"
 sudo apt-get update
 sudo apt-get install nodejs -y
 gem install rails -v ${RAILS_VERSION}
-PATH=$PATH:$HOME/.rvm/bin
-[[ -s "$HOME/.rvm/scripts/rvm" ]] && . "$HOME/.rvm/scripts/rvm"
 echo
 echo
 echo
@@ -59,6 +57,7 @@ sudo apt-get -y install python-software-properties
 sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt/ xenial-pgdg main" > /etc/apt/sources.list.d/postgresql.list'
 sudo apt-get update
 sudo apt-get install postgresql-${POSTGRESQL_VERSION}
+sudo apt-get install postgresql-server-dev-${POSTGRESQL_VERSION}
 echo "host    all             all             0.0.0.0/0               md5" | sudo tee -a /etc/postgresql/$POSTGRESQL_VERSION/main/pg_hba.conf
 sudo service postgresql start
 sudo -u postgres psql -c "CREATE ROLE root LOGIN PASSWORD '$POSTGRESQL_PASSWORD' NOSUPERUSER INHERIT NOCREATEDB NOCREATEROLE NOREPLICATION;"
@@ -70,6 +69,7 @@ echo
 #echo "========================================================================"
 #echo "# INSTALANDO E CONFIGURANDO O OH-MY-ZSH"
 #echo "========================================================================"
+#cd
 #sudo apt-get update
 #sudo apt-get install zsh -y
 #echo "# setup zsh" >> .profile
@@ -84,10 +84,16 @@ chmod a+x config.sh
 ./config.sh
 ```
 
-Ao finalizar o processo de configuração verifique a versão do ruby e do rails em sua máquina fazendo:
+Se você optou por usar o incrível `zsh`, caminhe para sua pasta pessoal (/home/`user name`) e adicione a seguinte linha no fim do arquivo _.zshrc_: 
 ```
-ruby -v # ruby 2.4.0
-rails -v # rails 5.0.2
+[[ -s "$HOME/.rvm/scripts/rvm" ]] && source "$HOME/.rvm/scripts/rvm" # Load RVM into a shell session *as a function*
+```
+
+Ao finalizar o processo de configuração verifique as versões do ruby, rails e postgresql em sua máquina fazendo:
+```
+ruby -v # ruby 2.4...
+rails -v # Rails 5.0... 
+psql --version # psql (PostgreSQL) 9.3... 
 ```
 
 ## Iniciando o Projeto 
@@ -98,10 +104,85 @@ Abra um terminal na pasta onde o projeto ficará e faça:
 rails new series-list-backend --api -d postgresql -T
 ```
 
-Com isso **Rails** criou para você o esboço do projeto com a seguinte estrutura: 
+Com isso `Rails` criou para você o esboço do projeto, instalou as [gems](https://www.ruby-lang.org/pt/libraries/) básicas para iniciá-lo e deixou-o com a seguinte estrutura: 
 
 ```
-Estrutura aqui em breve...
+series-list-backend
+    app/
+        channels/
+            application_cable/
+                channel.rb
+                connection.rb
+        controllers/
+            concerns/
+                .keep
+            application_controller.rb
+        jobs/
+            application_job.rb
+        mailers/
+            application_mailer.rb
+        models/
+            concerns/
+                .keep
+            application_record.rb
+        views/
+            layouts/
+                mailer.html.erb
+                mailer.text.erb
+    bin/
+        bundle
+        rails
+        rake
+        setup
+        spring
+        update
+    config/
+        environments/
+            development.rb
+            production.rb
+            test.rb
+        initializers/
+            application_controller_renderer.rb
+            backtrace_silencers.rb
+            cors.rb
+            filter_parameter_logging.rb
+            inflections.rb
+            mime_types.rb
+            new_framework_defaults.rb
+            wrap_parameters.rb
+        locales/
+            en.yml
+        application.rb
+        boot.rb
+        cable.yml
+        database.yml
+        environment.rb
+        puma.rb
+        routes.rb
+        secrets.yml
+        spring.rb
+    db/
+        seeds.rb
+    lib/
+        tasks/
+            .keep
+    log/
+        .keep
+        development.log
+    public/
+        robots.txt
+    tmp/
+        .keep
+        cache
+    vendor/
+    .gitignore
+    config.ru
+    Gemfile
+    Gemfile.lock
+    Rakefile
+    README.md
 ```
 
-Mais em breve...
+Aprenderemos em detalhes o que cada um desses arquivos fazem e quais ajustes necessários até concluirmos o `series-list-backend`.
+
+Até breve...
