@@ -191,7 +191,9 @@ Aprenderemos em detalhes o que cada um desses arquivos fazem e quais ajustes nec
 ## Versionando apropriadamente nossa api 
 
 Como estamos construindo um Restful Web Service iremos prover serviços que serão consumidos a partir de [URIs](https://pt.wikipedia.org/wiki/URI) específicas. Nessa seção veremos como configurar os endpoints de serviços em Rails de forma a permitir diferentes versões para o servidor. 
+
 Note, na estrutura do projeto, que temos a pasta `config`. Evidentemente colocaremos configurações do servidor nessa pasta. Para definir endpoints basta configurar o arquivo `config/routes.rb`. 
+
 Para facilitar possíveis evoluções do servidor, temos que organizar nossas rotas apropriadamente. A ideia é fazer um endpoint para identificar o servidor, que chamaremos de /api, e um endpoint para identificar a versão que construiremos nesse tutorial, que chamaremos de /v1, como segue:
 
 ```
