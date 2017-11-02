@@ -57,8 +57,8 @@ sudo apt-get -y install python-software-properties
 # execute _lsb_release -c_ e mude **xenial** (Ubuntu 16.04) pelo codename indicado 
 sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt/ xenial-pgdg main" > /etc/apt/sources.list.d/postgresql.list'
 sudo apt-get update
-sudo apt-get install postgresql-${POSTGRESQL_VERSION}
-sudo apt-get install postgresql-server-dev-${POSTGRESQL_VERSION}
+sudo apt-get -y install postgresql-${POSTGRESQL_VERSION}
+sudo apt-get -y install postgresql-server-dev-${POSTGRESQL_VERSION}
 sudo service postgresql start
 # mais configurações em: https://www.postgresql.org/docs/9.3/static/
 sudo -u postgres psql -c "CREATE ROLE root LOGIN PASSWORD '$POSTGRESQL_PASSWORD' SUPERUSER;"
